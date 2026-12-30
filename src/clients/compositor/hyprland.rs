@@ -393,7 +393,8 @@ impl Client {
     #[cfg(feature = "workspaces+hyprland")]
     fn get_workspace(name: &str, active: Option<&Workspace>) -> Result<Option<Workspace>> {
         let workspace = Workspaces::get()?.into_iter().find_map(|w| {
-            if w.name == name {
+            // Since 0.57, `focusedmon` sends the ID of numbered workspaces instead of their display name
+            if w.name == name || w.id.to_string() == name {
                 let vis = Visibility::from((&w, active.map(|w| w.name.as_ref()), &|w| {
                     create_is_visible()(w)
                 }));
